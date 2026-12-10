@@ -114,6 +114,9 @@ def build_home():
     html = sub1(r'<div class="auds">(?:(?!\n).)*?Read the specs</span><i aria-hidden="true">→</i></a></div></div>', DOORS, html)
     # 3: "Join the Alliance" opens Get in touch with the Alliance branch
     html = re.sub(r'<a class="mbtn" href="#">(?=(?:(?!</a>).)*Join the Alliance)', '<a class="mbtn" href="/get-in-touch?intent=alliance">', html, count=1, flags=re.S)
+    # "All talks" opens the media page, not a YouTube search
+    html = sub1(r'<a class="more" href="https://www\.youtube\.com/results\?search_query=ethereum\+economic\+zone" target="_blank" rel="noopener">All talks →</a>',
+                '<a class="more" href="/media">All talks →</a>', html)
     i = html.find('<section class="sec" id="build">')
     j = html.rfind("</section>", 0, i)
     html = html[:j] + '<a class="more" href="/use-cases/all">All use cases →</a>\n' + html[j:]
