@@ -11,6 +11,7 @@ New covers are built by **cloning an existing cover** in Figma and swapping its 
 
 - Claude Code with the **Figma** plugin connected (`/plugin` → install `figma`, then sign in).
 - **Edit access** to the Gnosis Brand Figma file below. Ask the design team if the link doesn't open.
+- For new speaker photos: macOS 14 or later (background removal uses Apple Vision through Swift, which ships with Xcode's command line tools). Elsewhere, `pip install rembg`.
 - For the optional website step: this repository cloned locally and the `gh` CLI signed in.
 
 ## Where the covers live
@@ -20,6 +21,7 @@ New covers are built by **cloning an existing cover** in Figma and swapping its 
   https://www.figma.com/design/Zp5EQ2ZuyyLDa0mv0tQBze/Gnosis-Brand?node-id=15033-2
 - The finished covers sit in a two-column grid: columns at x = 3139 and x = 4497, each frame 1280×720, rows about 815 px apart (y = 590, 1413, 2204, 3038, 3985…). New covers go in the **first empty grid cell**; if the grid is full, start a new row ~100 px below the lowest cover, left column first.
 - The big image at 0,0 ("covers-page 1") is a reference board. Leave it alone.
+- **People library**: the section **"People library — cut-out photos (reuse these)"** (id `15077:106`) below the grid. Each card holds a rectangle named `Person / <Full Name>` whose image fill is a ready-to-use cut-out. Names starting with `?` are unconfirmed: ask the person who it is and rename the card when they tell you.
 - If a template id below no longer resolves, re-list the page's frames and pick by name/look; the user may have moved things.
 
 ## Step 1 — Ask before building
@@ -31,7 +33,7 @@ Ask the person for these in one message (use AskUserQuestion where there are opt
 3. **Event or show** (Dappcon, EthCC, ETHGlobal, Devcon, Bankless…).
 4. **Speaker name(s)**.
 5. **Cover headline**: a short hook, 2–5 words, not the full YouTube title. Offer 2–3 options drafted from the video title if they don't have one.
-6. **Speaker photo(s)**: local file path(s), ideally a **cut-out** (transparent PNG, person only) at least 1000 px tall. The covers place people straight on the coloured ground, so a normal photo shows its background as a grey block. If they only have a normal photo, say so and offer: they cut it out first (remove.bg, Photoshop, Figma "Remove background"), or use the **Black statement** layout, which needs no photo.
+6. **Speaker photo(s)** — check the people library first (Step 2b). For each speaker already there, say you'll reuse their photo. Only for speakers **not** in the library, ask for a photo: any normal photo works (a clear, well-lit shot of one person, ideally waist-up and at least 1000 px tall); the skill removes the background itself. Ask them to avoid group shots and heavily cropped heads.
 7. **Layout** — offer the families below with a recommendation based on the video kind.
 8. **Optional**: a partner logo (SVG/PNG), and whether to add the cover to eez.io/media.
 
@@ -45,15 +47,31 @@ Ask the person for these in one message (use AskUserQuestion where there are opt
 | **Black speaker** | black ground, "Fireside Chat"-style headline, bold speaker line, B&W photo right | `15074:123` (two speakers), `15074:130` (one speaker) | Firesides, interviews |
 | **Podcast** | black, two photos, show logo, red highlight band | `15074:49` | Podcast appearances |
 
+## Step 2b — Get the speaker photos
+
+**Reuse first.** Read the people library (`15077:106`): list its `Person / …` rectangles and match speakers by name (ignore accents and case). A match means you copy that rectangle's IMAGE paint (its `imageHash` and `filters`) onto the cover's photo rectangle in Step 3 — no upload needed.
+
+**New person.** If someone isn't in the library and the person gave you a photo:
+1. Cut it out with this skill's script (Apple Vision, runs on macOS 14+, nothing to install). It is in `scripts/cutout.swift` inside this skill's folder:
+   `swift <skill folder>/scripts/cutout.swift <photo> <out>.png`
+   It writes a transparent PNG cropped to the person, black and white. Add `--color` to keep colour, `--all` to keep every person in the shot. Exit code 3 means no person was found: ask for another photo.
+   Not on a Mac: `pip install rembg` then `rembg i <photo> <out>.png`, and let Figma make it black and white in Step 3.
+2. Check the cut-out before using it: composite it on EEZ green and look at it (hair edges, missing hands, leftover background). If it's poor, ask for a different photo.
+3. Add the person to the library: duplicate any card in `15077:106`, place it in the next slot (4 per row), rename the card and rectangle to `Person / <Full Name>` and the label text, then upload the cut-out onto the new rectangle with `upload_assets` (`scaleMode: "FIT"`). Keep the green fill under the image.
+
 ## Step 3 — Build in Figma
 
 Load the `figma:figma-use` skill before any `use_figma` call, and `figma:figma-generate-design` before the first one that changes the canvas. Call `create_session` with the file key first and reuse the session id.
 
 1. **Clone** the template on page `15033:2` (`await figma.setCurrentPageAsync(page)` first), append the clone to the page, move it to the free grid cell, and name it `EEZ Cover — <short title> (<videoId>)`.
 2. **Text**: edit only the existing TEXT nodes. Load every font the node uses (`getStyledTextSegments(['fontName'])`) before changing it, and keep the per-word colour/weight pattern of the template (e.g. white word + green word; Black weight for names, Medium for "and"/"at"). Use `setRangeFills` / `setRangeFontName` after replacing characters.
-3. **Photo**: find the template's photo rectangle(s) (RECTANGLE with an IMAGE fill). Call `upload_assets` with `nodeIds: [<rectangle id>]`, `scaleMode: "FILL"` and `currentPageId: "15033:2"`, then POST the bytes to the returned `submitUrl` within 10 minutes:
-   `curl -sf -X POST -H "Content-Type: image/png" --data-binary @<photo> "<submitUrl>"`
-   The upload replaces all of that rectangle's fills with the new image. After upload, make it black and white if it isn't: set the image paint's `filters: { saturation: -1 }` (clone fills, edit, reassign). Resize/move the rectangle so the head sits like the template's.
+3. **Photo**: find the template's photo rectangle(s) (RECTANGLE with an IMAGE fill).
+   - **From the library**: set the rectangle's fills to a single IMAGE paint with the library paint's `imageHash` and `filters`, `scaleMode: "FILL"`.
+   - **New upload**: call `upload_assets` with `nodeIds: [<rectangle id>]`, `scaleMode: "FILL"` and `currentPageId: "15033:2"`, then POST the cut-out within 10 minutes:
+     `curl -sf -X POST -H "Content-Type: image/png" --data-binary @<cut-out>.png "<submitUrl>"`
+     The upload replaces all of that rectangle's fills.
+   - Either way, keep the look of the other covers: image filters `saturation: -1` and a little contrast (`contrast` around 0.5–0.65). Then fit the rectangle to the photo **without moving it off the template's spot**: note the rectangle's right and bottom edges, resize it to the image's aspect ratio (height about 720–760 px, so the person isn't stretched), and set x/y so those right and bottom edges stay where they were. Templates hide layers behind the person (e.g. a logo lockup), so moving the photo can uncover them: after placing, screenshot and look for anything newly visible, and either move the photo back or hide that layer.
+   - The cover's background is the template's frame fill (green, green-to-purple gradient or black). Never put a photo background back in.
 4. Remove template-only layers that no longer apply (e.g. a second speaker photo, a partner logo the video doesn't have).
 5. **Screenshot** the new frame (`await frame.screenshot()`) and check it against the rules below. Fix and screenshot once more if needed.
 
