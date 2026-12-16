@@ -1,0 +1,34 @@
+<p>The Ethereum Economic Zone (EEZ) connects Ethereum L1 and participating rollups into one shared environment, so they behave like a single economy rather than isolated chains. In practice, a contract on L1 and a contract on a rollup can call each other and use the return value in a single atomic L1 transaction, using cross-chain proxies rather than asynchronous bridges.</p>
+<p>RollupX is the open-source reference implementation for the EEZ. We are publishing the <a href="https://eez-association.github.io/eez-rollupx-roadmap/" target="_blank" rel="noopener"><strong>EEZ RollupX Technical Roadmap</strong></a>, split into three horizons (Now, Next and Later) alongside completed work and long-term milestones.</p>
+<p>We’ve grouped this post around three stages: EVM rollups connected to L1, non-EVM chains, and EVM rollups calling each other directly.</p>
+<h2>L2 EVMs</h2>
+<p>Users and apps shouldn’t have to trust a single party to confirm cross-chain execution. That’s why EEZ uses a <strong>multi-prover model</strong>, where each rollup picks its proof systems and how many must agree. Moving to stronger proofs is a configuration change, so apps built today don’t need to migrate.</p>
+<h3>Multi-proving</h3>
+<ul>
+<li><strong>Multi-prover quorum (Shipped, opt-in):</strong> RollupX now supports M-of-N attestation. When it’s enabled, several independent provers re-execute the same block window and must agree on the result before it counts.</li>
+<li><strong>Adversarial review of the quorum (Now, in progress):</strong> We are reviewing how provers are validated and how the quorum handles faulty or hostile provers.</li>
+<li><strong>Control-plane security (Shipped → Next):</strong> Access between the composer and provers is now authenticated (<a href="https://github.com/eez-association/eez-rollupX/pull/195" target="_blank" rel="noopener">PR #195</a>). Next, we assess denial-of-service risks and node resource limits.</li>
+<li><strong>Hardware-backed TEE proving (Later):</strong> A RollupX prover running inside a Trusted Execution Environment adds a distinct security domain to the quorum.</li>
+</ul>
+<h3>ZK proving</h3>
+<ul>
+<li><strong>ZisK ZK proving (research):</strong> We are researching how to bring ZisK validity proofs into the same multi-prover pipeline. Separately, the <code>eez-core-protocol</code> contracts are going through a full audit.</li>
+</ul>
+<h3>Based rollups: multiple composers</h3>
+<p>The composer watches the chains, builds the execution table (the precomputed list of cross-chain calls and their results) and submits it with the block bundle. With one composer, a stall pauses cross-chain calls until it recovers, even though L1 remains the source of truth.</p>
+<ul>
+<li><strong>Multiple composers per deployment (Now, in progress):</strong> We are adding and testing support for several composers on one RollupX deployment, so a single stall doesn’t stop cross-chain calls.</li>
+<li><strong>Ordering, fees and inclusion research (Later):</strong> Longer-term research looks at how multiple composers and builders share ordering fairly. It covers FIFO vs. fee-based ordering, fair batch fees and rebates, multiple builder bundles to reduce settlement DoS, plain L2 transactions in the blocks that carry cross-chain calls, and account abstraction for atomic cross-chain transactions.</li>
+</ul>
+<h2>Non-EVM chains</h2>
+<p>For users and dapps, the zone shouldn’t end where the EVM does. If non-EVM chains can join, an app on an EVM rollup could call an app on a non-EVM chain in the same transaction, without a bridge in between. We have started early research into <strong>non-EVM chain support</strong> to find out what that takes.</p>
+<h2>L2 EVM ↔ L2 EVM</h2>
+<p>Synchronous calls currently run between a rollup and L1. This stage lets one EVM rollup call another and use the result in the same transaction, so liquidity and apps on different rollups can work together directly.</p>
+<ul>
+<li><strong>Composer across multiple networks (research):</strong> A composer currently coordinates one rollup with L1. For rollups to call each other, one composer needs to follow several rollups at once and build a single execution table that covers all of them. We are researching L2↔L2 execution within one composer as the first step.</li>
+<li><strong>Proof aggregation (exploring):</strong> As more rollups join, proving each one separately adds verification cost on L1. We are exploring how to combine proofs from several rollups into one proof that L1 checks once.</li>
+</ul>
+<h2>Explore the Roadmap</h2>
+<p>You can follow every item and its status on the interactive <a href="https://eez-association.github.io/eez-rollupx-roadmap/" target="_blank" rel="noopener"><strong>EEZ RollupX Roadmap</strong></a>.</p>
+<p>If you’re building a chain or an app and want to join the zone, start with the <a href="https://docs.eez.io/" target="_blank" rel="noopener">integration guide</a>.</p>
+<blockquote><p><em>The Ethereum Economic Zone (EEZ) is governed by the EEZ Association, an independent Swiss non-profit foundation. Its mandate is to maintain and grow the EEZ as public, neutral infrastructure for the Ethereum ecosystem. It is an open, member-governed zone not controlled by any single protocol or entity.</em></p></blockquote>
