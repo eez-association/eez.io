@@ -196,7 +196,7 @@ BG_CSS += "\nhtml{height:auto;min-height:100%}body{height:auto;min-height:100%}\
 # 4. the rest of the home, checked against published eez.io on 19 Nov 2026 -------------------
 # Headings: one light weight, no bold first word. Build, Alliance and News headers centred.
 # Copy, Alliance sub-headings and talk titles follow the demo (eez-merge-demo.vercel.app), 20 Nov 2026.
-# Latest shows eez.io's three posts and covers (October, September, Intro).
+# Latest shows three posts and covers (RollupX roadmap, October, Intro).
 REST_CSS = """
 .hero h1 b,.sec > h2 b,#how .build > h2 b{font-weight:inherit;color:#fff}
 #build > .eb,#build > h2,#alliance > .eb,#alliance > h2,#news > .eb,#news > h2{text-align:center;margin-inline:auto}
@@ -273,10 +273,10 @@ LOGO_W = {"aave": 81, "spark": 75, "cowswap": 91, "kyber": 96, "centrifuge": 72,
           "bermuda-bay": 86, "ssv": 92, "linea": 69, "gnosis-chain": 87, "hydration": 86, "arkiv": 74, "consensys": 82, "octant": 68,
           "fileverse": 96, "gnosis": 63, "zisk": 52, "ethereum-foundation": 70, "nethermind": 96, "erigon": 85, "besu": 62,
           "flashbots": 86, "titan": 58, "eureka": 75, "blockscout": 88, "remix": 73, "safe": 66, "cometh": 63}
-POSTS = [("post-oct-live.jpg", "6eL5F7RsHGKLg7lWz1fxn1YvgZU.png", "Update · Nov 9, 2026", "Monthly update · October and Devcon Mumbai",
+POSTS = [("post-roadmap.jpg", "rollupx-roadmap-cover.png", "Roadmap · Dec 16, 2026",
+          "The Road to Synchronous Composability Across EVM and Non-EVM Chains", "/blog/the-road-to-synchronous-composability"),
+         ("post-oct-live.jpg", "6eL5F7RsHGKLg7lWz1fxn1YvgZU.png", "Update · Nov 9, 2026", "Monthly update · October and Devcon Mumbai",
           "/blog/monthly-update---october-devcon-mumbai"),
-         ("post-sep-live.jpg", "sXYqT2lUyIdJci0sPiOxxuFRYA.png", "Update · Oct 1, 2026", "Monthly update · September 2026",
-          "/blog/monthly-update---september"),
          ("post-intro-live.jpg", "ElQPWQGOvp2LnMhhjsE3N9OYk6A.png", "About · Mar 29, 2026", "Introducing the Ethereum Economic Zone (EEZ)",
           "/blog/introducing-the-eez")]
 POSTS_HTML = '<div class="posts">' + "".join(
@@ -315,7 +315,7 @@ def rest(s):
     sub(r'if \(e\.target === detail\) closeCard\(\);', 'if (e.target === detail && performance.now() - openedAt > 400) closeCard();')
     # 3. Tap-to-play first only on touch screens; a touch laptop or pen opens like a mouse click.
     sub(r'if \(e\.pointerType !== "mouse" && tapped !== cur\)', 'if (touchUI && e.pointerType !== "mouse" && tapped !== cur)')
-    # Latest: the three posts eez.io shows (October, September, Intro) with eez.io's covers
+    # Latest: three posts (RollupX roadmap, October, Intro) with their covers
     sub(r'<div class="posts">[\s\S]*?</div>', lambda m: POSTS_HTML)
     return s
 
