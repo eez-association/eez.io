@@ -138,16 +138,16 @@ TL_CSS = """
 """
 CHECK = '<svg viewBox="0 0 12 12" fill="none"><path d="M2 6.5l2.5 2.5L10 3" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 STEPS = [("live", "Live", "Ethereum Testnet", "Zones call Ethereum and each other, live on the devnet."),
-         ("prog", "In progress", "Security audit", "Independent review of the core protocol."),
+         ("done", "Done", "Security audit", 'Independent review of the core protocol by <a href="https://www.nethermind.io/audits/eez-core-protocol" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Nethermind Security</a>.'),
          ("plan", "Planned", "ZK proofs and real\u2011time proving", "Zones are proven with ZK proofs, generated in real time."),
          ("plan", "Planned", "First general\u2011purpose EEZ instance", "Gnosis Chain launches as the first EEZ instance."),
          ("horizon", "Horizon", "Many chains on Ethereum", "Many chains composing with Ethereum.")]
 def node(st, label, title, body):
     cls = "node" + (" fut" if st in ("plan", "horizon") else "") + (" horizon" if st == "horizon" else "") + (" now" if st == "prog" else "")
-    dot = {"live": "dot done", "prog": "dot live", "horizon": "dot horizon"}.get(st, "dot plan")
+    dot = {"live": "dot done", "done": "dot done", "prog": "dot live", "horizon": "dot horizon"}.get(st, "dot plan")
     tag = (f'<span class="livebtn"><span class="livedot"></span>{label}</span>' if st == "prog" else
-           f'<span class="pill live"><span class="sdot"></span>{label}</span>' if st == "live" else f'<span class="pill">{label}</span>')
-    return f'<div class="{cls}"><div class="{dot}">{CHECK if st == "live" else ""}</div>{tag}<h3>{title}</h3><p>{body}</p></div>'
+           f'<span class="pill live"><span class="sdot"></span>{label}</span>' if st in ("live", "done") else f'<span class="pill">{label}</span>')
+    return f'<div class="{cls}"><div class="{dot}">{CHECK if st in ("live", "done") else ""}</div>{tag}<h3>{title}</h3><p>{body}</p></div>'
 TL_HTML = ('<div class="eeztl" id="eeztl"><div class="tl"><div class="spine"></div><div class="sweep"><i></i></div><div class="row">'
            + "".join(node(*s) for s in STEPS) + "</div></div></div>")
 PROGRESS = f"""<section class="sec" id="progress">
