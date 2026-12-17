@@ -54,6 +54,9 @@ FIXES = [
     ("Run your own EEZ network", "Run your own EEZ chain"),
     ("general‑purpose EEZ instance", "general‑purpose EEZ chain"),
     ("the first EEZ instance", "the first EEZ chain"),
+    # roadmap: link the first EEZ chain to its page (runs after the instance -> chain fix above)
+    ('<p>Gnosis Chain launches as the first EEZ chain.</p>',
+     '<p><a href="https://www.gnosis.io/chain/eez" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Gnosis Chain</a> launches as the first EEZ chain.</p>'),
     # testnet -> devnet
     ("EEZ-X Testnet", "EEZ-X Devnet"),
     ("See calls settle on the testnet", "See calls settle on the devnet"),
