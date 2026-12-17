@@ -62,6 +62,9 @@ h1 .lite{color:var(--eez-heading)}
 .body>*:first-child{margin-top:0}
 .body p{margin:0 0 18px}
 .body h2{margin:40px 0 14px;font:500 var(--eez-text-lg)/1.3 "Geist",sans-serif;color:var(--eez-ink)}
+.body h3{margin:28px 0 10px;font:500 var(--eez-text-md)/1.35 "Geist",sans-serif;color:var(--eez-ink-soft)}
+.body blockquote{margin:32px 0 0;padding:4px 0 4px 18px;border-left:2px solid var(--eez-line);color:var(--eez-muted)}
+.body blockquote p{margin:0}
 .body ul,.body ol{margin:0 0 18px;padding-left:22px}
 .body li{margin:0 0 8px}
 .body li::marker{color:var(--eez-label)}

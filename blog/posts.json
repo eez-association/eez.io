@@ -1,5 +1,20 @@
 [
   {
+    "slug": "the-road-to-synchronous-composability",
+    "title": "The Road to Synchronous Composability Across EVM and Non-EVM Chains",
+    "date": "Dec 16, 2026",
+    "category": "Roadmap",
+    "summary": "The EEZ RollupX technical roadmap: multi-prover EVM rollups, non-EVM chains, and rollups calling each other directly.",
+    "authors": [
+      {
+        "name": "Armagan Ercan",
+        "role": "Coordinator",
+        "photo": "/assets/blog/Ad1asPQIXQVmA2c0YaWUkKcryc.jpg"
+      }
+    ],
+    "cover": "/assets/blog/rollupx-roadmap-cover.jpg"
+  },
+  {
     "slug": "monthly-update---october-devcon-mumbai",
     "title": "Monthly Update - October & Devcon Mumbai",
     "date": "Nov 9, 2026",
